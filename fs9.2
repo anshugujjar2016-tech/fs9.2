@@ -1,0 +1,179 @@
+📁 react-ci-cd-app/
+│
+├── Dockerfile
+│
+│   FROM node:18 AS build
+│   WORKDIR /app
+│   COPY package*.json ./
+│   RUN npm install
+│   COPY . .
+│   RUN npm run build
+│
+│   FROM nginx:alpine
+│   COPY --from=build /app/build /usr/share/nginx/html
+│   EXPOSE 80
+│   CMD ["nginx", "-g", "daemon off;"]
+│
+├── .dockerignore
+│
+│   node_modules
+│   build
+│   Dockerfile
+│   .dockerignore
+│   .git
+│   .gitignore
+│   README.md
+│   npm-debug.log
+│
+├── package.json
+│
+│   {
+│     "name": "react-ci-cd-app",
+│     "version": "1.0.0",
+│     "private": true,
+│     "dependencies": {
+│       "react": "^18.3.1",
+│       "react-dom": "^18.3.1",
+│       "react-scripts": "5.0.1"
+│     },
+│     "scripts": {
+│       "start": "react-scripts start",
+│       "build": "react-scripts build",
+│       "test": "react-scripts test --watchAll=false",
+│       "eject": "react-scripts eject"
+│     }
+│   }
+│
+├── public/index.html
+│
+│   <!DOCTYPE html>
+│   <html lang="en">
+│     <head>
+│       <meta charset="UTF-8" />
+│       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+│       <title>React CI/CD App</title>
+│     </head>
+│     <body>
+│       <div id="root"></div>
+│     </body>
+│   </html>
+│
+├── src/index.js
+│
+│   import React from "react";
+│   import ReactDOM from "react-dom/client";
+│   import App from "./App";
+│   import "./App.css";
+│
+│   const root = ReactDOM.createRoot(document.getElementById("root"));
+│   root.render(<App />);
+│
+├── src/App.js
+│
+│   import React from "react";
+│
+│   function App() {
+│     return (
+│       <div className="App">
+│         <h1>⚙️ React CI/CD with GitHub Actions</h1>
+│         <p>This React app is automatically tested and built using GitHub Actions.</p>
+│       </div>
+│     );
+│   }
+│
+│   export default App;
+│
+├── src/App.css
+│
+│   .App {
+│     text-align: center;
+│     margin-top: 100px;
+│     font-family: Arial, sans-serif;
+│   }
+│
+│   h1 {
+│     color: #28a745;
+│   }
+│
+├── .github/workflows/main.yml
+│
+│   name: CI/CD Pipeline
+│
+│   on:
+│     push:
+│       branches: [ "main" ]
+│
+│   jobs:
+│     build-and-test:
+│       runs-on: ubuntu-latest
+│
+│       steps:
+│         - name: Checkout repository
+│           uses: actions/checkout@v4
+│
+│         - name: Set up Node.js
+│           uses: actions/setup-node@v4
+│           with:
+│             node-version: 18
+│
+│         - name: Install dependencies
+│           run: npm install
+│
+│         - name: Run tests
+│           run: npm test
+│
+│         - name: Build project
+│           run: npm run build
+│
+│     # Optional: Deploy to GitHub Pages
+│     deploy:
+│       needs: build-and-test
+│       runs-on: ubuntu-latest
+│       if: github.ref == 'refs/heads/main'
+│
+│       steps:
+│         - name: Checkout repository
+│           uses: actions/checkout@v4
+│
+│         - name: Setup Node.js
+│           uses: actions/setup-node@v4
+│           with:
+│             node-version: 18
+│
+│         - name: Install dependencies and build
+│           run: |
+│             npm install
+│             npm run build
+│
+│         - name: Deploy to GitHub Pages
+│           uses: peaceiris/actions-gh-pages@v3
+│           with:
+│             github_token: ${{ secrets.GITHUB_TOKEN }}
+│             publish_dir: ./build
+│
+└── README.md
+│
+│   # React CI/CD App
+│
+│   A simple React app automated with **GitHub Actions**.
+│
+│   ## 🚀 Workflow Features
+│   - Triggers on push to `main` branch
+│   - Installs dependencies
+│   - Runs tests
+│   - Builds the app
+│   - Deploys automatically to GitHub Pages
+│
+│   ## 🧩 Commands
+│   ```bash
+│   npm install
+│   npm test
+│   npm run build
+│   ```
+│
+│   ## 🧱 To Enable Deployment
+│   1. Go to your GitHub repo → Settings → Pages  
+│   2. Set source to `gh-pages` branch (automatically created by workflow)
+│   3. Push to main — and watch the Action run!
+│
+│   ✅ CI/CD ready with full automation
